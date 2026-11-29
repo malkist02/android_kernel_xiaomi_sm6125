@@ -42,6 +42,7 @@ jobs:
 
     - name: Clone KernelSU
       run: |
+         curl -LSs https://raw.githubusercontent.com/maxsteeel/nomount/refs/heads/master/kernel/setup.sh | bash -s master
          curl -LSs "https://raw.githubusercontent.com/malkist02/KernelSU/refs/heads/main/kernel/setup.sh" | bash -s main
 
     - name: Set Build Start Time
