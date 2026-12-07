@@ -86,11 +86,6 @@ jobs:
           cp ../susfs4ksu/kernel_patches/50_add_susfs_in_kernel-${{ env.KERNEL_VERSION }}.patch ./
           patch -p1 < 50_add_susfs_in_kernel-${{ env.KERNEL_VERSION }}.patch || true
           
-          # Apply KernelSU patches
-          cd ../KernelSU/
-          cp ../susfs4ksu/kernel_patches/KernelSU/10_enable_susfs_for_ksu.patch ./
-          patch -p1 < 10_enable_susfs_for_ksu.patch || true
-          
       - name: Build the Kernel
         working-directory: ./${{ env.KERNEL_DIR }}
         run: |
