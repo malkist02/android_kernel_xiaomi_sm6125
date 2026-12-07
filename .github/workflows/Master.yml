@@ -31,11 +31,6 @@ jobs:
       # KernelSU Configuration
       KERNELSU_SOURCE: "https://github.com/malkist02/KernelSU.git"
       KERNELSU_BRANCH: "main"
-      
-      # SUSFS Configuration
-      SUSFS_ENABLE: "true"
-      SUSFS_SOURCE: "https://gitlab.com/simonpunk/susfs4ksu.git"
-      SUSFS_BRANCH: "kernel-4.14" # CORRECTED: Hardcoded value to fix the error
 
       # AnyKernel3 Configuration
       AK3_SOURCE: "https://github.com/malkist01/AnyKernel3"
@@ -64,9 +59,6 @@ jobs:
           git clone --depth=1 --branch ${{ env.KERNEL_BRANCH }} ${{ env.KERNEL_SOURCE }} ${{ env.KERNEL_DIR }}
           git clone --depth=1 --branch ${{ env.AK3_BRANCH }} ${{ env.AK3_SOURCE }} AnyKernel3
           curl -LSs "https://raw.githubusercontent.com/malkist02/KernelSU/main/kernel/setup.sh" | bash -s main
-          if [[ "${{ env.SUSFS_ENABLE }}" == "true" ]]; then
-            git clone --depth=1 --branch ${{ env.SUSFS_BRANCH }} ${{ env.SUSFS_SOURCE }} susfs4ksu
-          fi
       
       - name: Integrate KernelSU and SUSFS
         working-directory: ./${{ env.KERNEL_DIR }}
@@ -75,16 +67,6 @@ jobs:
           if [[ "${{ env.SUSFS_ENABLE }}" == "true" ]]; then
             echo "CONFIG_KSU_SUSFS=y" >> arch/arm64/configs/${{ env.KERNEL_DEFCONFIG }}
           fi
-
-      - name: Apply SUSFS Patches
-        if: env.SUSFS_ENABLE == 'true'
-        run: |
-          # Apply kernel patches
-          cd ./${{ env.KERNEL_DIR }}
-          cp ../susfs4ksu/kernel_patches/fs/* fs/
-          cp ../susfs4ksu/kernel_patches/include/linux/* include/linux/
-          cp ../susfs4ksu/kernel_patches/50_add_susfs_in_kernel-${{ env.KERNEL_VERSION }}.patch ./
-          patch -p1 < 50_add_susfs_in_kernel-${{ env.KERNEL_VERSION }}.patch || true
 
       - name: Build the Kernel
         working-directory: ./${{ env.KERNEL_DIR }}
