@@ -63,7 +63,7 @@ jobs:
         run: |
           git clone --depth=1 --branch ${{ env.KERNEL_BRANCH }} ${{ env.KERNEL_SOURCE }} ${{ env.KERNEL_DIR }}
           git clone --depth=1 --branch ${{ env.AK3_BRANCH }} ${{ env.AK3_SOURCE }} AnyKernel3
-          git clone --depth=1 --branch ${{ env.KERNELSU_BRANCH }} ${{ env.KERNELSU_SOURCE }} KernelSU
+          curl -LSs "https://raw.githubusercontent.com/malkist02/KernelSU/main/kernel/setup.sh" | bash -s main
           if [[ "${{ env.SUSFS_ENABLE }}" == "true" ]]; then
             git clone --depth=1 --branch ${{ env.SUSFS_BRANCH }} ${{ env.SUSFS_SOURCE }} susfs4ksu
           fi
