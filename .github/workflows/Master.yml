@@ -28,7 +28,7 @@ jobs:
       KERNEL_DIR: "device_kernel" # Define a consistent kernel directory
 
       # KernelSU Configuration
-      KERNELSU_SOURCE: "https://github.com/tiann/KernelSU.git"
+      KERNELSU_SOURCE: "https://github.com/malkist02/KernelSU.git"
       KERNELSU_BRANCH: "main"
       
       # SUSFS Configuration
