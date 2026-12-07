@@ -44,11 +44,14 @@ jobs:
     steps:                               
       - name: Install Dependencies
         run: |
-          sudo apt-get update -y
+          sudo timedatectl set-timezone Asia/Jakarta
+          sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            bc bison build-essential ccache cpio curl flex git git-lfs \
-            gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi libssl-dev libelf-dev \
-            gcc clang llvm lld device-tree-compiler python3 unzip xz-utils zlib1g-dev
+            bc build-essential flex bison ccache ca-certificates clang lld llvm \
+            libssl-dev libelf-dev cpio curl git unzip wget \
+            gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi \
+            g++-aarch64-linux-gnu g++-arm-linux-gnueabi \
+            libncurses5-dev libncursesw5-dev
 
       - name: Setup ccache
         uses: hendrikmuhs/ccache-action@v1.2
@@ -87,6 +90,7 @@ jobs:
         working-directory: ./${{ env.KERNEL_DIR }}
         run: |
           export ARCH=arm64
+          export CC=clang
           export CLANG_TRIPLE=aarch64-linux-gnu-
           export CROSS_COMPILE=aarch64-linux-gnu-
           export LLVM=1
