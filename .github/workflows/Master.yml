@@ -32,6 +32,11 @@ jobs:
       KERNELSU_SOURCE: "https://github.com/malkist02/KernelSU.git"
       KERNELSU_BRANCH: "main"
 
+      # SUSFS Configuration
+      SUSFS_ENABLE: "true"
+      SUSFS_SOURCE: "https://gitlab.com/simonpunk/susfs4ksu.git"
+      SUSFS_BRANCH: "kernel-4.14" # CORRECTED: Hardcoded value to fix the error
+
       # AnyKernel3 Configuration
       AK3_SOURCE: "https://github.com/malkist01/AnyKernel3"
       AK3_BRANCH: "ginkgo"
