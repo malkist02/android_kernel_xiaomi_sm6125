@@ -58,11 +58,11 @@ jobs:
         run: |
           git clone --depth=1 --branch ${{ env.KERNEL_BRANCH }} ${{ env.KERNEL_SOURCE }} ${{ env.KERNEL_DIR }}
           git clone --depth=1 --branch ${{ env.AK3_BRANCH }} ${{ env.AK3_SOURCE }} AnyKernel3
-          curl -LSs "https://raw.githubusercontent.com/malkist02/KernelSU/main/kernel/setup.sh" | bash -s main
       
       - name: Integrate KernelSU and SUSFS
         working-directory: ./${{ env.KERNEL_DIR }}
         run: |
+         curl -LSs "https://raw.githubusercontent.com/malkist02/KernelSU/main/kernel/setup.sh" | bash -s main
           echo "CONFIG_KSU=y" >> arch/arm64/configs/${{ env.KERNEL_DEFCONFIG }}
           if [[ "${{ env.SUSFS_ENABLE }}" == "true" ]]; then
             echo "CONFIG_KSU_SUSFS=y" >> arch/arm64/configs/${{ env.KERNEL_DEFCONFIG }}
