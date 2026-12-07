@@ -24,7 +24,7 @@ jobs:
       KERNEL_SOURCE: "https://github.com/malkist02/${{ inputs.repo }}"
       KERNEL_BRANCH: "kmain" # Stable branch for this kernel version
       KERNEL_VERSION: "4.14" # Required for sm8150 patches
-      KERNEL_DEFCONFIG: "vendor/trinket-perf_defconfig vendor/xiaomi-trinket.config vendor/ginkgo.config"
+      KERNEL_DEFCONFIG: "vendor/trinket-perf_defconfig vendor/xiaomi-trinket.config vendor/ksu.config vendor/ginkgo.config"
       DEVICE_CODENAME: "ginkgo" # Correct codename for OnePlus 7 Pro
       KERNEL_DIR: "device_kernel" # Define a consistent kernel directory
 
