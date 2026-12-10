@@ -1,117 +1,81 @@
-name: Build kernelsu-susfs
+name: Build Kernel with LLVM
+
 on:
   workflow_dispatch:
-   inputs:
-    codename:
-        required: true
-        type: string
-        default: 'Redmi Note 8'
-    repo:
-        required: true
-        type: string
-        default: 'android_kernel_xiaomi_sm6125'
-  
+
 jobs:
-  build-kernelsu-susfs:
+  build:
+    name: Build Kernel
     runs-on: ubuntu-26.04
-    env:
-      TZ: Asia/Jakarta
-      # General Build Environment
-      CCACHE_MAXSIZE: "2G"
-      GITHUB_TOKEN: ${{ secrets.GH_PAT }}
 
-      # Kernel & Device Configuration
-      KERNEL_SOURCE: "https://github.com/malkist02/${{ inputs.repo }}"
-      KERNEL_BRANCH: "kmain" # Stable branch for this kernel version
-      KERNEL_VERSION: "4.14" # Required for sm8150 patches
-      KERNEL_DEFCONFIG: "vendor/trinket-perf_defconfig vendor/xiaomi-trinket.config vendor/ksu.config vendor/ginkgo.config"
-      DEVICE_CODENAME: "ginkgo" # Correct codename for OnePlus 7 Pro
-      KERNEL_DIR: "device_kernel" # Define a consistent kernel directory
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
 
-      # KernelSU Configuration
-      KERNELSU_SOURCE: "https://github.com/malkist02/KernelSU.git"
-      KERNELSU_BRANCH: "main"
+    - name: Set Timezone
+      run: |
+        sudo rm /etc/localtime
+        sudo ln -s /usr/share/zoneinfo/Asia/Jakarta /etc/localtime
 
-      # SUSFS Configuration
-      SUSFS_ENABLE: "true"
-      SUSFS_SOURCE: "https://gitlab.com/simonpunk/susfs4ksu.git"
-      SUSFS_BRANCH: "kernel-4.14" # CORRECTED: Hardcoded value to fix the error
+    - name: Install Dependencies
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y --no-install-recommends python3-pip git zip unzip gcc g++ gcc-arm-linux-gnueabi gcc-aarch64-linux-gnu lld llvm g++-aarch64-linux-gnu make ninja-build file bc bison flex libfl-dev libssl-dev libelf-dev wget build-essential python3-dev python3-setuptools rsync ccache llvm-dev libncurses6 libfdt-dev binwalk
+    - name: Clone Toolchains
+      run: |
+          git clone --depth=1 https://github.com/TheSillyOk/kernel_extra -b main extra
+          wget https://mirrors.edge.kernel.org/pub/tools/llvm/files/llvm-23.1.7-x86_64.tar.gz -O clang.tar.gz
+          mkdir -p clang && tar -xf clang.tar.gz -C clang
 
-      # AnyKernel3 Configuration
-      AK3_SOURCE: "https://github.com/malkist01/AnyKernel3"
-      AK3_BRANCH: "ginkgo"
-      
-    steps:                               
-      - name: Install Dependencies
-        run: |
-          sudo timedatectl set-timezone Asia/Jakarta
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            bc build-essential flex bison ccache ca-certificates clang lld llvm \
-            libssl-dev libelf-dev cpio curl git unzip wget \
-            gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi \
-            g++-aarch64-linux-gnu g++-arm-linux-gnueabi \
-            libncurses5-dev libncursesw5-dev
+    - name: Set up ccache
+      run: |
+        ccache --max-size=2G
+        ccache --set-config=compression=true
+        echo "CCACHE_DIR=$HOME/.ccache" >> $GITHUB_ENV
 
-      - name: Setup ccache
-        uses: hendrikmuhs/ccache-action@v1.2
-        with:
-          key: build-kernel-${{ env.DEVICE_CODENAME }}
-          max-size: ${{ env.CCACHE_MAXSIZE }}
 
-      - name: Clone Kernel Source and Dependencies
-        run: |
-          git clone --depth=1 --branch ${{ env.KERNEL_BRANCH }} ${{ env.KERNEL_SOURCE }} ${{ env.KERNEL_DIR }}
-          git clone --depth=1 --branch ${{ env.AK3_BRANCH }} ${{ env.AK3_SOURCE }} AnyKernel3
-          if [[ "${{ env.SUSFS_ENABLE }}" == "true" ]]; then
-           git clone --depth=1 --branch ${{ env.SUSFS_BRANCH }} ${{ env.SUSFS_SOURCE }} susfs4ksu
-          fi
-      
-      - name: Integrate KernelSU and SUSFS
-        working-directory: ./${{ env.KERNEL_DIR }}
-        run: |
-         curl -LSs "https://raw.githubusercontent.com/malkist02/KernelSU/main/kernel/setup.sh" | bash -s main
-          echo "CONFIG_KSU=y" >> arch/arm64/configs/${{ env.KERNEL_DEFCONFIG }}
-          if [[ "${{ env.SUSFS_ENABLE }}" == "true" ]]; then
-            echo "CONFIG_KSU_SUSFS=y" >> arch/arm64/configs/${{ env.KERNEL_DEFCONFIG }}
-          fi
+    - name: Setup Environment Variables
+      run: |
+        echo "BUILD_TIME=$(TZ=Asia/Jakarta date '+%d-%m-%Y')" >> $GITHUB_ENV
+        echo "CLANG_PATH=$GITHUB_WORKSPACE/clang" >> $GITHUB_ENV
+        echo "EXTRA_FOLDER=$GITHUB_WORKSPACE/extra" >> $GITHUB_ENV
 
-      - name: Apply SUSFS Patches
-        if: env.SUSFS_ENABLE == 'true'
-        run: |
-          # Apply kernel patches
-          cd ./${{ env.KERNEL_DIR }}
-          cp ../susfs4ksu/kernel_patches/fs/* fs/
-          cp ../susfs4ksu/kernel_patches/include/linux/* include/linux/
-          cp ../susfs4ksu/kernel_patches/50_add_susfs_in_kernel-${{ env.KERNEL_VERSION }}.patch ./
-          patch -p1 < 50_add_susfs_in_kernel-${{ env.KERNEL_VERSION }}.patch || true
+    - name: Clone KernelSU
+      run: |
+         curl -LSs https://raw.githubusercontent.com/maxsteeel/nomount/refs/heads/master/kernel/setup.sh | bash -s master
+         curl -LSs "https://raw.githubusercontent.com/malkist02/KernelSU/refs/heads/main/kernel/setup.sh" | bash -s main
+
+    - name: Set Build Start Time
+      run: echo "BUILD_START=$(date +%s)" >> $GITHUB_ENV
+
+    - name: Build Kernel
+      run: |
+        export ARCH=arm64
+        export PATH="$CLANG_PATH/bin:$PATH"
+        export KBUILD_BUILD_USER=Malkist
+        export KBUILD_BUILD_HOST=Android
+        export KBUILD_COMPILER_STRING="$($CLANG_PATH/bin/clang --version | head -n 1)"
+        mkdir -p "out/arch/arm64/boot/dts/xiaomi/.ginkgo-trinket-overlay.dtbo.qcom-base"
+        make O=out ARCH=arm64 vendor/trinket-perf_defconfig vendor/xiaomi-trinket.config vendor/ksu.config vendor/ginkgo.config
+        make O=out DTC_PREBUILT=true DTC=$EXTRA_FOLDER/dtc DTC_OVERLAY_TEST_EXT=$EXTRA_FOLDER/ufdt_apply_overlay MKDTIMG=$EXTRA_FOLDER/mkdtimg CC=clang LD=ld.lld LLVM=1 LLVM_IAS=1 -j"$(nproc --all)" CROSS_COMPILE=aarch64-linux-gnu-
           
-      - name: Build the Kernel
-        working-directory: ./${{ env.KERNEL_DIR }}
-        run: |
-          export ARCH=arm64
-          export CC=clang
-          export CLANG_TRIPLE=aarch64-linux-gnu-
-          export CROSS_COMPILE=aarch64-linux-gnu-
-          export LLVM=1
-          export LLVM_IAS=1
-          export LD=ld.lld
+    - name: Clone Anykernel3
+      run: |
+          git clone --depth=1 https://github.com/malkist01/anykernel3 -b ginkgo AnyKernel3 
+          cp out/arch/arm64/boot/Image.gz AnyKernel3/Image.gz
+          cd AnyKernel3
+          zip -r "../Teletubies-KSU-ginkgo-${{ env.BUILD_TIME }}.zip" *
           
-          make O=out ${{ env.KERNEL_DEFCONFIG }} CC="ccache clang"
-          make O=out -j$(nproc --all) CC="ccache clang" LD=ld.lld
-          
-          cp out/arch/arm64/boot/Image ../AnyKernel3/
-
-      - name: Package Kernel into Flashable Zip
-        working-directory: ./AnyKernel3
-        run: |
-         KSU_VER=$(cd ../KernelSU && git rev-parse --short HEAD)
-         ZIP_NAME="Kernel-Ginkgo-KSU-${KSU_VER}-$(date +%Y%m%d).zip"
-         zip -r9 "../${ZIP_NAME}" *
-         echo "OUTPUT_ZIP=${ZIP_NAME}" >> $GITHUB_ENV
-         echo "Created kernel zip: ${ZIP_NAME}"
-
-      - name: Upload to Release
-        uses: softprops/action-gh-release@v2
-        with:
-           files: ${{ env.OUTPUT_ZIP }}
+    - name: Upload Flashable zip
+      uses: actions/upload-artifact@v4
+      with:
+           name: Teletubies-KSU-ginkgo-${{ env.BUILD_TIME }}
+           path: AnyKernel3/*
+           
+    - name: Send to Telegram
+      run: |
+          curl -X POST "https://api.telegram.org/bot8691384652:AAHbKtOpbMp-Kc9JvKyil4aPsMfo5hdA-F8/sendDocument" \
+          -F chat_id=-5173179904 \
+          -F message_thread_id=120979 \
+          -F document=@"Teletubies-KSU-ginkgo-${{ env.BUILD_TIME }}.zip" \
+          -F caption=" Last Version is Cumming "
