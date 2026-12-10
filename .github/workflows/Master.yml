@@ -6,7 +6,7 @@ on:
 jobs:
   build:
     name: Build Kernel
-    runs-on: ubuntu-26.10
+    runs-on: ubuntu-26.04
 
     steps:
     - name: Checkout Code
