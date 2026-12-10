@@ -24,8 +24,8 @@ jobs:
     - name: Clone Toolchains
       run: |
           git clone --depth=1 https://github.com/TheSillyOk/kernel_extra -b main extra
-          wget https://mirrors.edge.kernel.org/pub/tools/llvm/files/llvm-23.1.7-x86_64.tar.gz -O clang.tar.gz
-          mkdir -p clang && tar -xf clang.tar.gz -C clang
+          wget https://launchpadlibrarian.net/877182303/llvm-toolchain-22_22.1.8.orig.tar.xz -O clang.tar.xz
+          mkdir -p clang && tar -xf clang.tar.xz -C clang
 
     - name: Set up ccache
       run: |
