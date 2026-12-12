@@ -24,8 +24,7 @@ jobs:
     - name: Clone Toolchains
       run: |
           git clone --depth=1 https://github.com/TheSillyOk/kernel_extra -b main extra
-          wget hhttps://github.com/malkist02/Clang/releases/download/23.1.7-20261211-release/Clang-23.1.7-20261211.tar.gz -O clang.tar.gz
-          mkdir -p clang && tar -xf clang.tar.gz -C clang
+          mkdir -p clang && curl -fL https://github.com/malkist02/Clang/releases/download/23.1.7-20261211-release/Clang-23.1.7-20261211.tar.gz | tar -xz -C clang
 
     - name: Set up ccache
       run: |
@@ -57,7 +56,7 @@ jobs:
         export KBUILD_COMPILER_STRING="$($CLANG_PATH/bin/clang --version | head -n 1)"
         mkdir -p "out/arch/arm64/boot/dts/xiaomi/.ginkgo-trinket-overlay.dtbo.qcom-base"
         make O=out ARCH=arm64 vendor/trinket-perf_defconfig vendor/xiaomi-trinket.config vendor/ksu.config vendor/ginkgo.config
-        make O=out DTC_PREBUILT=true DTC=$EXTRA_FOLDER/dtc DTC_OVERLAY_TEST_EXT=$EXTRA_FOLDER/ufdt_apply_overlay MKDTIMG=$EXTRA_FOLDER/mkdtimg CC=gcc LD=ld.lld LLVM=1 LLVM_IAS=1 -j"$(nproc --all)" CROSS_COMPILE=aarch64-linux-gnu-
+        make O=out DTC_PREBUILT=true DTC=$EXTRA_FOLDER/dtc DTC_OVERLAY_TEST_EXT=$EXTRA_FOLDER/ufdt_apply_overlay MKDTIMG=$EXTRA_FOLDER/mkdtimg CC=clang KBUILD_LDFLAGS="--mllvm=-regalloc-enable-advisor=release" LD=ld.lld LLVM=1 LLVM_IAS=1 -j"$(nproc --all)" CROSS_COMPILE=aarch64-linux-gnu-
           
     - name: Clone Anykernel3
       run: |
