@@ -24,7 +24,7 @@ jobs:
     - name: Clone Toolchains
       run: |
           git clone --depth=1 https://github.com/TheSillyOk/kernel_extra -b main extra
-          wget https://launchpadlibrarian.net/877182303/llvm-toolchain-22_22.1.8.orig.tar.xz -O clang.tar.xz
+          wget hhttps://github.com/Bouteillepleine/Clang/releases/download/24.0.0git-20261130-19-release/Clang-24.0.0git-20261130.tar.gz -O clang.tar.xz
           mkdir -p clang && tar -xf clang.tar.xz -C clang
 
     - name: Set up ccache
