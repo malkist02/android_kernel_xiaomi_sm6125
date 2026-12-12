@@ -54,10 +54,6 @@ jobs:
         export KBUILD_BUILD_USER=Malkist
         export KBUILD_BUILD_HOST=Android
         export KBUILD_COMPILER_STRING="$($CLANG_PATH/bin/clang --version | head -n 1)"
-        export LLVM_SHA=7ba7d8e2f7b6445b60679da826210cdde29eaf8b  # llvmorg-19.1.2
-        export BOLT=0
-        ./scripts/stage1.sh && ./scripts/pgo.sh && ./scripts/patch-llvm.sh && ./scripts/final.sh
-        ./scripts/verify.sh work/install
         mkdir -p "out/arch/arm64/boot/dts/xiaomi/.ginkgo-trinket-overlay.dtbo.qcom-base"
         make O=out ARCH=arm64 vendor/trinket-perf_defconfig vendor/xiaomi-trinket.config vendor/ksu.config vendor/ginkgo.config
         make O=out DTC_PREBUILT=true DTC=$EXTRA_FOLDER/dtc DTC_OVERLAY_TEST_EXT=$EXTRA_FOLDER/ufdt_apply_overlay MKDTIMG=$EXTRA_FOLDER/mkdtimg CC=clang KBUILD_LDFLAGS="--mllvm=-regalloc-enable-advisor=release" LD=ld.lld LLVM=1 LLVM_IAS=1 -j"$(nproc --all)" CROSS_COMPILE=aarch64-linux-gnu-
