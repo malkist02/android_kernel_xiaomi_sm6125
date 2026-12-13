@@ -60,23 +60,23 @@ jobs:
           cp out/.config out/ginkgo.defconfig.txt
 
       
-    - name: Clone Anykernel3
+    - name: 📂 Prepare AnyKernel3
       run: |
           git clone --depth=1 https://github.com/malkist01/anykernel3 -b ginkgo AnyKernel3 
           cp out/arch/arm64/boot/Image.gz AnyKernel3/Image.gz
           cd AnyKernel3
           zip -r "../Teletubies-KSU-ginkgo-${{ env.BUILD_TIME }}.zip" *
           
-    - name: Upload Flashable zip
-      uses: actions/upload-artifact@v4
+    - name: ✉️ Upload Kernel
+      uses: actions/upload-artifact@v7
       with:
            name: Teletubies-KSU-ginkgo-${{ env.BUILD_TIME }}
            path: AnyKernel3/*
            
-    - name: Send to Telegram
+    - name: 📨 Send to Telegram
       run: |
           curl -X POST "https://api.telegram.org/bot8691384652:AAHbKtOpbMp-Kc9JvKyil4aPsMfo5hdA-F8/sendDocument" \
           -F chat_id=-5173179904 \
           -F message_thread_id=120979 \
           -F document=@"Teletubies-KSU-ginkgo-${{ env.BUILD_TIME }}.zip" \
-          -F caption=" Last Version is Cumming "
+          -F caption=" Compile Kernel Sukses"
