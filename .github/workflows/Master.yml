@@ -35,26 +35,13 @@ jobs:
           echo "CLANG_PATH=$GITHUB_WORKSPACE/clang" >> "$GITHUB_ENV"
           echo "GCC64_PATH=$GITHUB_WORKSPACE/gcc64" >> "$GITHUB_ENV"
           echo "GCC32_PATH=$GITHUB_WORKSPACE/gcc32" >> "$GITHUB_ENV"
-    - name: Set up ccache
-      run: |
-        ccache --max-size=2G
-        ccache --set-config=compression=true
-        echo "CCACHE_DIR=$HOME/.ccache" >> $GITHUB_ENV
+          
+    - name: 🥷 Setup NoMount
+      run: curl -LSs https://raw.githubusercontent.com/maxsteeel/nomount/refs/heads/master/kernel/setup.sh | bash -s master
 
+    - name: 📥 Setup KernelSU
+      run: curl -LSs https://raw.githubusercontent.com/malkist02/KernelSU/refs/heads/main/kernel/setup.sh | bash -s main          
 
-    - name: Setup Environment Variables
-      run: |
-        echo "BUILD_TIME=$(TZ=Asia/Jakarta date '+%d-%m-%Y')" >> $GITHUB_ENV
-        echo "CLANG_PATH=$GITHUB_WORKSPACE/clang" >> $GITHUB_ENV
-        echo "EXTRA_FOLDER=$GITHUB_WORKSPACE/extra" >> $GITHUB_ENV
-
-    - name: Clone KernelSU
-      run: |
-         curl -LSs https://raw.githubusercontent.com/maxsteeel/nomount/refs/heads/master/kernel/setup.sh | bash -s master
-         curl -LSs "https://raw.githubusercontent.com/malkist02/KernelSU/refs/heads/main/kernel/setup.sh" | bash -s main
-
-    - name: Set Build Start Time
-      run: echo "BUILD_START=$(date +%s)" >> $GITHUB_ENV
 
     - name: Build Kernel
       run: |
