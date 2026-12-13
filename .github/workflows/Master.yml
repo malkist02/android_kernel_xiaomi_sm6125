@@ -1,4 +1,4 @@
-name: Build Kernel with LLVM
+name: Build Kernel with Neutron
 
 on:
   workflow_dispatch:
@@ -24,8 +24,13 @@ jobs:
     - name: Clone Toolchains
       run: |
           git clone --depth=1 https://github.com/TheSillyOk/kernel_extra -b main extra
-          mkdir -p clang && curl -fL https://github.com/malkist02/Clang/releases/download/23.1.7-20261211-release/Clang-23.1.7-20261211.tar.gz | tar -xz -C clang
-
+          mkdir clang
+          cd clang
+          curl -LO https://raw.githubusercontent.com/Neutron-Toolchains/antman/main/antman
+          chmod +x antman
+          ./antman -S
+          ./antman --patch=glibc
+          cd ..
     - name: Set up ccache
       run: |
         ccache --max-size=2G
