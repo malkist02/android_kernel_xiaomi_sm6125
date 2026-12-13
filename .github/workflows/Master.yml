@@ -10,7 +10,7 @@ jobs:
 
     steps:
     - name: Checkout Code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: ⏰ Prepare Environment
       run: |
@@ -43,18 +43,23 @@ jobs:
       run: curl -LSs https://raw.githubusercontent.com/malkist02/KernelSU/refs/heads/main/kernel/setup.sh | bash -s main          
 
 
-    - name: Build Kernel
+    - name: 🛠️ Build Kernel
       run: |
-        export ARCH=arm64
-        export PATH="$CLANG_PATH/bin:$PATH"
-        export KBUILD_BUILD_USER=Malkist
-        export KBUILD_BUILD_HOST=Android
-        export KBUILD_COMPILER_STRING="$($CLANG_PATH/bin/clang --version | head -n 1)"
-        mkdir -p "out/arch/arm64/boot/dts/xiaomi/.ginkgo-trinket-overlay.dtbo.qcom-base"
-        make O=out ARCH=arm64 vendor/trinket-perf_defconfig vendor/xiaomi-trinket.config vendor/ksu.config vendor/ginkgo.config
-        make O=out DTC_PREBUILT=true DTC=$EXTRA_FOLDER/dtc DTC_OVERLAY_TEST_EXT=$EXTRA_FOLDER/ufdt_apply_overlay MKDTIMG=$EXTRA_FOLDER/mkdtimg CC="ccache clang" KBUILD_LDFLAGS="--mllvm=-regalloc-enable-advisor=release" KCFLAGS='-Wno-strict-prototypes -D__ANDROID_COMMON_KERNEL__' LD=ld.lld AR=llvm-ar NM=llvm-nm STRIP=llvm-strip \
-        OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump READELF=llvm-readelf HOSTCC=clang HOSTCXX=clang++ HOSTAR=llvm-ar HOSTLD=ld.lld LLVM=1 LLVM_IAS=1 -j"$(nproc --all)" CROSS_COMPILE=aarch64-linux-gnu-
-          
+          export PATH="$CLANG_PATH/bin:$GCC64_PATH/bin:$GCC32_PATH/bin:$PATH"
+          export KBUILD_BUILD_USER=Manipulator
+          export KBUILD_BUILD_HOST=LineageOS
+          export KBUILD_COMPILER_STRING="Neutron clang version 24.0.0"
+          export CFLAGS_EXTRA="-DBUILD_DATE=$BUILD_DATE"
+
+          make O=out ARCH=arm64 vendor/trinket-perf_defconfig vendor/xiaomi-trinket.config vendor/ksu.config vendor/ginkgo.config
+          make -j"$(nproc --all)" O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 CC=clang \
+            CLANG_TRIPLE="$CLANG_PATH/aarch64-linux-gnu-" \
+            CROSS_COMPILE="$GCC64_PATH/bin/aarch64-elf-" \
+            CROSS_COMPILE_ARM32="$GCC32_PATH/bin/arm-eabi-"
+
+          cp out/.config out/ginkgo.defconfig.txt
+
+      
     - name: Clone Anykernel3
       run: |
           git clone --depth=1 https://github.com/malkist01/anykernel3 -b ginkgo AnyKernel3 
